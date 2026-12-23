@@ -29,11 +29,5 @@
     "postcss": "^8.5.0",
     "tailwindcss": "^3.4.17",
     "typescript": "^5.7.0"
-  },
-  "//overrides": {
-    "@auth/core": "GHSA-7rqj-j65f-68wh / CVE-2026-73420 (normalisation e-mail) : plancher 0.41.3 tant que next-auth et @auth/pg-adapter peuvent résoudre une version antérieure. À retirer quand leurs dépendances exigent >= 0.41.3."
-  },
-  "overrides": {
-    "@auth/core": "^0.41.3"
   }
 }
