@@ -215,6 +215,63 @@ l'utilisateur courant.
 | `GET`   | `/api/admin/company`           | Lit les paramètres de l'entreprise.               |
 | `PATCH` | `/api/admin/company`           | Met à jour nom, slug ou fuseau horaire.           |
 
+## Healthchecks
+
+Deux routes publiques, sans authentification ni rate limit, qui ne renvoient
+aucune donnée sensible (`Cache-Control: no-store`) :
+
+| Route         | Rôle       | Réponse                                                                                       |
+| ------------- | ---------- | --------------------------------------------------------------------------------------------- |
+| `GET /health` | Liveness   | Toujours `200 {"status":"ok"}` tant que le processus répond. Ne touche aucune dépendance.     |
+| `GET /ready`  | Readiness  | `200 {"status":"ok"}` si PostgreSQL répond à `SELECT 1` en moins de 1,5 s, sinon `503 {"status":"unavailable","failed":["database"]}`. |
+
+Les services tiers (Resend, etc.) ne sont volontairement pas vérifiés : leur
+panne ne doit pas marquer l'application entière comme `unhealthy`.
+
+### Configuration Coolify
+
+Dans *Configuration → Healthcheck* de l'application :
+
+| Champ           | Valeur    |
+| --------------- | --------- |
+| Enabled         | oui       |
+| Method          | `GET`     |
+| Scheme          | `http`    |
+| Host            | `127.0.0.1` |
+| Port            | `3000` (port d'écoute de `npm start`) |
+| Path            | `/health` |
+| Return code     | `200`     |
+| Interval / Timeout / Retries / Start period | `30` s / `5` s / `3` / `30` s |
+
+`/health` est recommandé pour le healthcheck du conteneur : une coupure de
+PostgreSQL ne doit pas faire retirer le conteneur du proxy en boucle.
+`/ready` sert au monitoring externe (uptime) et à diagnostiquer la base.
+
+Coolify exécute ce healthcheck **dans le conteneur** avec `curl`, ou `wget`
+en repli. Le dépôt n'a pas de `Dockerfile` : l'image est construite par le
+build pack de Coolify. Vérifiez la présence de l'un des deux outils depuis le
+terminal Coolify du conteneur :
+
+```bash
+command -v curl || command -v wget
+```
+
+Si aucun n'est présent, utilisez Node, toujours disponible dans l'image,
+comme healthcheck Docker personnalisé (`HEALTHCHECK CMD` d'un `Dockerfile`
+ou `healthcheck.test` d'un `docker-compose`) :
+
+```bash
+node -e "fetch('http://127.0.0.1:3000/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
+```
+
+### Tests
+
+```bash
+npm test
+# Avec une base réelle pour le cas « base disponible » :
+TEST_DATABASE_URL=postgres://postgres:postgres@localhost:5432/calendar_management npm test
+```
+
 ## Variables d'environnement
 
 | Variable           | Description                                                                                  |

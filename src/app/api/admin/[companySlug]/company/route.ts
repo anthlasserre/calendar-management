@@ -5,6 +5,15 @@ import { updateCompany } from "@/lib/companies";
 export const dynamic = "force-dynamic";
 
 const SLUG_REGEX = /^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?$/;
+const TOP_LEVEL_ROUTE_SLUGS = new Set([
+  "api",
+  "auth",
+  "c",
+  "health",
+  "invite",
+  "ready",
+  "sign-in",
+]);
 
 type RouteContext = { params: Promise<{ companySlug: string }> };
 
@@ -46,6 +55,12 @@ export async function PATCH(request: Request, context: RouteContext) {
           error:
             "slug must use lowercase letters, digits and hyphens (no leading/trailing hyphen).",
         },
+        { status: 400 },
+      );
+    }
+    if (TOP_LEVEL_ROUTE_SLUGS.has(payload.slug)) {
+      return NextResponse.json(
+        { error: "This slug is reserved." },
         { status: 400 },
       );
     }

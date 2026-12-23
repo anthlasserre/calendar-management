@@ -7,6 +7,6 @@ export default auth;
 
 export const config = {
   matcher: [
-    "/((?!_next/static|_next/image|favicon.ico|sign-in|auth|api/auth|c/|embed/).*)",
+    "/((?!_next/static|_next/image|favicon.ico|sign-in|auth|api/auth|c/|embed/|health$|ready$).*)",
   ],
 };
