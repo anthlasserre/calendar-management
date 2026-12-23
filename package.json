@@ -11,10 +11,10 @@
     "screenshots": "node scripts/screenshots.mjs"
   },
   "dependencies": {
-    "@auth/pg-adapter": "^1.11.2",
+    "@auth/pg-adapter": "^1.11.3",
     "dotenv": "^16.4.5",
-    "next": "^16.0.0",
-    "next-auth": "^5.0.0-beta.31",
+    "next": "^16.5.3",
+    "next-auth": "^5.0.0-beta.32",
     "pg": "^8.13.1",
     "react": "^19.0.0",
     "react-dom": "^19.0.0"
@@ -29,5 +29,11 @@
     "postcss": "^8.5.0",
     "tailwindcss": "^3.4.17",
     "typescript": "^5.7.0"
+  },
+  "//overrides": {
+    "@auth/core": "GHSA-7rqj-j65f-68wh / CVE-2026-73420 (normalisation e-mail) : plancher 0.41.3 tant que next-auth et @auth/pg-adapter peuvent résoudre une version antérieure. À retirer quand leurs dépendances exigent >= 0.41.3."
+  },
+  "overrides": {
+    "@auth/core": "^0.41.3"
   }
 }
