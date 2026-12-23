@@ -33,11 +33,13 @@ export async function checkReadiness(
   checks: Record<string, DependencyCheck>,
   timeoutMs = READINESS_TIMEOUT_MS,
 ): Promise<ReadinessResult> {
-  const names = Object.keys(checks);
+  const entries = Object.entries(checks);
   const outcomes = await Promise.all(
-    names.map((name) => passesWithin(checks[name], timeoutMs)),
+    entries.map(([, check]) => passesWithin(check, timeoutMs)),
   );
-  const failed = names.filter((_, index) => !outcomes[index]);
+  const failed = entries
+    .filter((_, index) => !outcomes[index])
+    .map(([name]) => name);
 
   if (failed.length === 0) {
     return { httpStatus: 200, body: { status: "ok" } };

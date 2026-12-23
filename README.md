@@ -237,7 +237,7 @@ Dans *Configuration → Healthcheck* de l'application :
 | Enabled         | oui       |
 | Method          | `GET`     |
 | Scheme          | `http`    |
-| Host            | `localhost` |
+| Host            | `127.0.0.1` |
 | Port            | `3000` (port d'écoute de `npm start`) |
 | Path            | `/health` |
 | Return code     | `200`     |
